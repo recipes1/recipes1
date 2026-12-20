@@ -569,8 +569,9 @@ function img(){var i=M('og:image:secure_url')||M('og:image')||M('twitter:image')
 if(!i){try{document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){if(i)return;var f=function(o){if(!o||i)return;if(Array.isArray(o)){o.forEach(f);return;}if(o['@graph'])f(o['@graph']);var t=o['@type'];if(t==='Recipe'||(Array.isArray(t)&&t.indexOf('Recipe')>=0)){var x=o.image;if(Array.isArray(x))x=x[0];if(x&&typeof x==='object')x=x.url||x.contentUrl;if(typeof x==='string')i=x;}};f(JSON.parse(s.textContent));});}catch(e){}}
 if(!i){var a=0;document.querySelectorAll('img').forEach(function(m){var z=m.naturalWidth*m.naturalHeight;if(z>a&&m.naturalWidth>=400){a=z;i=m.currentSrc||m.src;}});}
 try{return i?new URL(i,location.href).href:'';}catch(e){return '';}}
-function btn(t,bg,fg,go){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='all:initial;font:600 18px/1 Georgia,serif;padding:14px 20px;margin-left:10px;border-radius:6px;background:'+bg+';color:'+fg+';box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';b.onclick=go;return b;}
-var bar=document.createElement('div');bar.id='kr-bar';bar.style.cssText='all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483647;display:flex';
+function btn(t,bg,fg,go){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='all:initial;font:600 18px/1 Georgia,serif;padding:16px 20px;margin-left:10px;border-radius:6px;background:'+bg+';color:'+fg+';box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';b.onclick=go;return b;}
+var bar=document.createElement('div');bar.id='kr-bar';bar.style.cssText='all:initial;position:fixed;right:16px;bottom:96px;z-index:2147483647;display:flex';
+bar.appendChild(btn('\u2190 Back','#FAF9F6','#23262A',function(){if(history.length>1)history.back();else location.href=A;}));
 bar.appendChild(btn('Recipes','#FAF9F6','#23262A',function(){location.href=A;}));
 if(!G)bar.appendChild(btn('Save recipe','#3D5A40','#FFFFFF',function(){var c=document.querySelector('link[rel="canonical"]');var u=(c&&c.href)||location.href;
 location.href=A+'?save=1&url='+encodeURIComponent(u)+'&title='+encodeURIComponent(M('og:title')||document.title||'')+'&img='+encodeURIComponent(img());}));
