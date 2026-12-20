@@ -25,13 +25,20 @@
     {
       "id": "mxw0blc18n77h",
       "url": "https://keto-mojo.com/recipes/keto-sesame-crusted-tuna-with-noodles/",
-      "title": "",
+      "title": "Keto Sesame-Crusted Tuna with Peanut Butter Noodles",
       "titleSetByUser": false,
       "domain": "keto-mojo.com",
-      "image": "",
+      "image": "img/mxw0blc18n77h-mxw0c1gr.jpg",
       "featured": true,
-      "status": "pending",
-      "added": "2026-12-20T15:34:45.697Z"
+      "status": "ok",
+      "added": "2026-12-20T15:34:45.697Z",
+      "candidates": [
+        "https://keto-mojo.com/uploads/2021/09/Sesame-Crusted-Tuna-with-Noodles.jpg",
+        "https://keto-mojo.com/uploads/2021/09/Sesame-Crusted-Tuna-with-Noodles-500x500.jpg",
+        "https://keto-mojo.com/uploads/2021/09/Sesame-Crusted-Tuna-with-Noodles-500x375.jpg",
+        "https://keto-mojo.com/uploads/2021/09/Sesame-Crusted-Tuna-with-Noodles-480x270.jpg"
+      ],
+      "photoIndex": 0
     }
   ]
 }
