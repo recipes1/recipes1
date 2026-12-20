@@ -21,6 +21,17 @@
       "status": "failed",
       "added": "2026-12-20T15:18:08.681Z",
       "error": "no usable photo on the page"
+    },
+    {
+      "id": "mxw0blc18n77h",
+      "url": "https://keto-mojo.com/recipes/keto-sesame-crusted-tuna-with-noodles/",
+      "title": "",
+      "titleSetByUser": false,
+      "domain": "keto-mojo.com",
+      "image": "",
+      "featured": true,
+      "status": "pending",
+      "added": "2026-12-20T15:34:45.697Z"
     }
   ]
 }
