@@ -71,7 +71,7 @@ Fully Kiosk settings to set and test (watch for a PLUS watermark on each):
 
 ## Changing things later
 
-- On the screensaver, swipe left for the next recipe, swipe right for the previous one, and tap to open it. Any touch or swipe holds the current slide for the pause time (default 30 seconds) before the rotation continues.
+- On the screensaver, swipe left for the next recipe, swipe right for the previous one, and tap the recipe's title box to open it (taps on the photo itself don't open anything). Any touch or swipe holds the current slide for the pause time (default 30 seconds) before the rotation continues.
 - Display settings (seconds per photo, pause after a touch, return-to-screensaver time, text size, night hours, app button) are in the app's **Settings** and apply to every device showing the list.
 - `recipes.json` can also be edited on github.com directly. Each change is a commit, so any mistake can be undone from the history.
 - **Download backup** in Settings saves the whole list as a file; **Restore from backup** puts it back.

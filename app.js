@@ -779,12 +779,13 @@ function errorText(e) {
 
 /* ---------- Wiring ---------- */
 function wire() {
-  // Gallery: any touch pauses; swipe left = next, swipe right = previous; tap opens the recipe
+  // Gallery: any touch pauses; swipe left = next, swipe right = previous; tap the title to open the recipe
   let down = null;
   const gal = $('gallery');
   gal.addEventListener('pointerdown', (e) => {
     if (e.target.closest('#toBrowse')) return;
-    down = { x: e.clientX, y: e.clientY, t: Date.now() };
+    // Only the title box (or the title card, for recipes without a photo) opens the recipe.
+    down = { x: e.clientX, y: e.clientY, t: Date.now(), onTitle: Boolean(e.target.closest('#caption, .slide.on.no-photo .card-fallback')) };
     pauseSlides();
   });
   gal.addEventListener('pointerup', (e) => {
@@ -792,13 +793,15 @@ function wire() {
     const dx = e.clientX - down.x;
     const dy = e.clientY - down.y;
     const quick = Date.now() - down.t < 800;
+    const wasTitle = down.onTitle;
     down = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
       if (dx < 0) showNextSlide(); else showPrevSlide();
       pauseSlides(); // stay on the chosen slide for the pause time
     } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && quick) {
       const r = state.data.recipes.find((x) => x.id === currentSlideId);
-      if (r) openRecipe(r); else if (!featured().length) show('browse');
+      if (r && wasTitle) openRecipe(r);
+      else if (!r && !featured().length) show('browse');
     }
   });
   gal.addEventListener('pointercancel', () => { down = null; });
