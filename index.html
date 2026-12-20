@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF9F6">
+<title>Kitchen Recipes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Screensaver gallery -->
+<section id="gallery" class="screen" aria-label="Recipe gallery">
+  <div class="slide" id="slideA"><div class="card-fallback"></div></div>
+  <div class="slide" id="slideB"><div class="card-fallback"></div></div>
+  <div class="clock" aria-live="off"><div id="time"></div><div id="date"></div></div>
+  <div id="caption" class="caption" hidden>
+    <div class="cap-title" id="capTitle"></div>
+    <div class="cap-domain" id="capDomain"></div>
+  </div>
+  <button id="toBrowse" class="gallery-btn" type="button">All recipes</button>
+  <div id="galleryEmpty" class="gallery-empty" hidden>
+    <p>No recipes on the screensaver yet.</p>
+    <p>Tap <strong>All recipes</strong> to add one or choose which to show.</p>
+  </div>
+</section>
+
+<!-- Browse -->
+<section id="browse" class="screen page" hidden aria-label="All recipes">
+  <header class="bar">
+    <h1>Recipes</h1>
+    <input id="search" type="search" placeholder="Search recipes" aria-label="Search recipes">
+    <div class="bar-actions">
+      <button id="btnAdd" type="button" class="btn primary">Add recipe</button>
+      <button id="btnApp" type="button" class="btn" hidden>Recipe app</button>
+      <button id="btnSettings" type="button" class="btn">Settings</button>
+      <button id="btnGallery" type="button" class="btn">Screensaver</button>
+    </div>
+  </header>
+  <p id="notice" class="notice" hidden></p>
+  <ul id="list" class="list"></ul>
+  <p id="listEmpty" class="empty" hidden>No recipes yet. Tap <strong>Add recipe</strong>, or share a recipe page from Chrome.</p>
+</section>
+
+<!-- Add -->
+<section id="add" class="screen page" hidden aria-label="Add a recipe">
+  <header class="bar">
+    <h1>Add a recipe</h1>
+    <div class="bar-actions"><button type="button" class="btn" data-go="browse">Cancel</button></div>
+  </header>
+  <div class="panel">
+    <label class="field">Recipe page link
+      <input id="addUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off">
+    </label>
+    <label class="field">Name <span class="hint">(optional, filled in from the page if left blank)</span>
+      <input id="addTitle" type="text" autocomplete="off">
+    </label>
+    <button id="addSave" type="button" class="btn primary big">Add recipe</button>
+    <p class="hint">The photo and name appear about a minute after adding.</p>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settings" class="screen page" hidden aria-label="Settings">
+  <header class="bar">
+    <h1>Settings</h1>
+    <div class="bar-actions"><button type="button" class="btn" data-go="browse">Done</button></div>
+  </header>
+
+  <div class="panel">
+    <h2>Display</h2>
+    <p class="hint">Shared by every device that shows this recipe list.</p>
+    <label class="field">Seconds per photo <input id="sInterval" type="number" min="2" max="600" step="1"></label>
+    <label class="field">Return to screensaver after (minutes without a touch) <input id="sIdle" type="number" min="1" max="720" step="1"></label>
+    <label class="field">Text size <input id="sScale" type="range" min="0.8" max="1.8" step="0.1"><span id="sScaleOut" class="hint"></span></label>
+    <label class="field">Night look starts <input id="sNightStart" type="time"></label>
+    <label class="field">Night look ends <input id="sNightEnd" type="time"></label>
+    <label class="field">Recipe app button name <span class="hint">(leave blank to hide the button)</span><input id="sAppName" type="text"></label>
+    <label class="field">Recipe app button link <input id="sAppLink" type="text" placeholder="fully://launcher"></label>
+    <button id="saveDisplay" type="button" class="btn primary">Save display settings</button>
+  </div>
+
+  <div class="panel">
+    <h2>This device</h2>
+    <p class="hint">Needed to add, change or remove recipes. Enter it once in each browser that edits the list (Chrome and Fully Kiosk keep separate storage).</p>
+    <label class="field">GitHub access key <input id="sToken" type="password" autocomplete="off"></label>
+    <label class="field">GitHub account <input id="sOwner" type="text" autocomplete="off"></label>
+    <label class="field">Repository <input id="sRepo" type="text" autocomplete="off"></label>
+    <label class="field">Branch <input id="sBranch" type="text" autocomplete="off" placeholder="main"></label>
+    <div class="row">
+      <button id="saveDevice" type="button" class="btn primary">Save and test</button>
+      <button id="clearDevice" type="button" class="btn">Remove key</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Backup</h2>
+    <div class="row">
+      <button id="backup" type="button" class="btn">Download backup</button>
+      <label class="btn">Restore from backup<input id="restore" type="file" accept="application/json,.json" hidden></label>
+    </div>
+  </div>
+</section>
+
+<!-- Recipe options -->
+<dialog id="menu" aria-labelledby="menuTitle">
+  <h2 id="menuTitle"></h2>
+  <label class="field">Name <input id="menuName" type="text"></label>
+  <div class="menu-actions">
+    <button id="mSaveName" type="button" class="btn">Save name</button>
+    <button id="mOpen" type="button" class="btn">Open recipe</button>
+    <button id="mNextPhoto" type="button" class="btn">Try another photo from the page</button>
+    <label class="btn">Use my own photo<input id="mOwnPhoto" type="file" accept="image/*" hidden></label>
+    <button id="mDelete" type="button" class="btn danger">Delete recipe</button>
+    <button id="mClose" type="button" class="btn primary">Close</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

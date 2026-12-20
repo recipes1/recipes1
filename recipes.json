@@ -1,0 +1,13 @@
+{
+  "settings": {
+    "intervalSec": 5,
+    "idleMin": 30,
+    "fontScale": 1,
+    "nightStart": "21:00",
+    "nightEnd": "06:00",
+    "refreshMin": 60,
+    "appName": "",
+    "appLink": "fully://launcher"
+  },
+  "recipes": []
+}
