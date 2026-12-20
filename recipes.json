@@ -117,14 +117,19 @@
       "title": "Keto Thai Steak Salad (Low Carb)",
       "titleSetByUser": true,
       "domain": "lenaskitchenblog.com",
-      "image": "https://lenaskitchenblog.com/wp-content/uploads/2021/01/keto-thai-steak-salad-9.jpg",
+      "image": "img/mxwbp0ldqyl3b-mxwbpe8z.jpg",
       "customImage": false,
       "featured": true,
-      "status": "pending",
+      "status": "ok",
       "candidates": [
-        "https://lenaskitchenblog.com/wp-content/uploads/2021/01/keto-thai-steak-salad-9.jpg"
+        "https://lenaskitchenblog.com/wp-content/uploads/2021/01/keto-thai-steak-salad-9.jpg",
+        "https://lenaskitchenblog.com/wp-content/uploads/2021/01/keto-thai-steak-salad-8-edited.jpg",
+        "https://lenaskitchenblog.com/wp-content/uploads/2021/01/keto-thai-steak-salad-8-edited-500x500.jpg",
+        "https://lenaskitchenblog.com/wp-content/uploads/2021/01/keto-thai-steak-salad-8-edited-500x375.jpg",
+        "https://lenaskitchenblog.com/wp-content/uploads/2021/01/keto-thai-steak-salad-8-edited-480x270.jpg"
       ],
-      "added": "2026-12-20T20:53:08.039Z"
+      "added": "2026-12-20T20:53:08.039Z",
+      "photoIndex": 0
     }
   ]
 }
