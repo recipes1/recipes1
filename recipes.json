@@ -104,11 +104,12 @@
       "image": "https://drdavinahseats.com/wp-content/uploads/2020/01/Keto-Sweet-Chili-Wings-1-square.jpg",
       "customImage": false,
       "featured": true,
-      "status": "pending",
+      "status": "ok",
       "candidates": [
         "https://drdavinahseats.com/wp-content/uploads/2020/01/Keto-Sweet-Chili-Wings-1-square.jpg"
       ],
-      "added": "2026-12-20T20:48:01.320Z"
+      "added": "2026-12-20T20:48:01.320Z",
+      "error": "page HTTP 403"
     }
   ]
 }
