@@ -18,8 +18,9 @@
       "domain": "keto.recipes",
       "image": "",
       "featured": true,
-      "status": "pending",
-      "added": "2026-12-20T15:18:08.681Z"
+      "status": "failed",
+      "added": "2026-12-20T15:18:08.681Z",
+      "error": "no usable photo on the page"
     }
   ]
 }
