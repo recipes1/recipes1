@@ -82,14 +82,18 @@
       "title": "Keto Instant Pot Beef Brisket",
       "titleSetByUser": true,
       "domain": "keto-mojo.com",
-      "image": "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket.jpg",
+      "image": "img/mxwb8kgro4wwx-mxwb93hn.jpg",
       "customImage": false,
       "featured": true,
-      "status": "pending",
+      "status": "ok",
       "candidates": [
-        "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket.jpg"
+        "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket.jpg",
+        "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket-500x500.jpg",
+        "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket-500x375.jpg",
+        "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket-480x270.jpg"
       ],
-      "added": "2026-12-20T20:40:20.587Z"
+      "added": "2026-12-20T20:40:20.587Z",
+      "photoIndex": 0
     }
   ]
 }
