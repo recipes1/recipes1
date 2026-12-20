@@ -75,6 +75,21 @@
       "featured": true,
       "status": "ok",
       "added": "2026-12-20T16:18:47.836Z"
+    },
+    {
+      "id": "mxwb8kgro4wwx",
+      "url": "https://keto-mojo.com/recipes/keto-instant-pot-beef-brisket/",
+      "title": "Keto Instant Pot Beef Brisket",
+      "titleSetByUser": true,
+      "domain": "keto-mojo.com",
+      "image": "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket.jpg",
+      "customImage": false,
+      "featured": true,
+      "status": "pending",
+      "candidates": [
+        "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket.jpg"
+      ],
+      "added": "2026-12-20T20:40:20.587Z"
     }
   ]
 }
