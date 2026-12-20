@@ -43,6 +43,10 @@
       <button id="btnGallery" type="button" class="btn">Screensaver</button>
     </div>
   </header>
+  <div class="websearch">
+    <input id="webSearch" type="search" placeholder="Find new recipes online, e.g. salmon" aria-label="Find new recipes online">
+    <button id="webGo" type="button" class="btn">Search online</button>
+  </div>
   <p id="notice" class="notice" hidden></p>
   <ul id="list" class="list"></ul>
   <p id="listEmpty" class="empty" hidden>No recipes yet. Tap <strong>Add recipe</strong>, or share a recipe page from Chrome.</p>
@@ -99,6 +103,17 @@
       <button id="saveDevice" type="button" class="btn primary">Save and test</button>
       <button id="clearDevice" type="button" class="btn">Remove key</button>
     </div>
+  </div>
+
+  <div class="panel">
+    <h2>Save button in Fully Kiosk</h2>
+    <p class="hint">Adds <strong>Save recipe</strong> and <strong>Recipes</strong> buttons to every web page opened in Fully Kiosk, including pages reached with Search online. Requires a Fully PLUS license.</p>
+    <button id="fkCopy" type="button" class="btn">Copy Fully Kiosk code</button>
+    <textarea id="fkCode" class="bm-code" rows="3" readonly aria-label="Fully Kiosk code"></textarea>
+    <ol class="hint steps">
+      <li>In Fully Kiosk: <strong>Settings → Advanced Web Settings → Inject JavaScript</strong>.</li>
+      <li>Paste the copied code and save.</li>
+    </ol>
   </div>
 
   <div class="panel">

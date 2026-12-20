@@ -472,14 +472,19 @@ async function addRecipe() {
         image = path;
       } catch { image = ''; }
     }
+    const stored = Boolean(image);
     if (!image && clipPhoto && clipPhoto.url) image = clipPhoto.url;
     const haveAll = Boolean(image && title);
     await saveData((d) => {
       if (d.recipes.some((r) => sameUrl(r.url, url))) return;
       d.recipes.push({
         id, url, title, titleSetByUser: Boolean(title), domain: domainOf(url),
-        image, customImage: Boolean(image), featured: true,
-        status: haveAll ? 'ok' : 'pending', added: new Date().toISOString()
+        image, customImage: stored, featured: true,
+        // A photo link shows right away; GitHub then tries to keep its own copy,
+        // and keeps the link if the site blocks it.
+        status: stored && title ? 'ok' : 'pending',
+        ...(image && !stored ? { candidates: [image] } : {}),
+        added: new Date().toISOString()
       });
     }, `Add recipe: ${title || domainOf(url)}`);
     $('addUrl').value = '';
@@ -526,6 +531,58 @@ function handleClip() {
     $('addStatus').textContent = 'Nothing arrived from the recipe page. Go back to it and tap Save recipe again.';
   }, 20000);
   return true;
+}
+
+// Receives a recipe from the Save recipe button that Fully Kiosk adds to web pages.
+function handleSave() {
+  const p = new URLSearchParams(location.search);
+  if (!p.has('save')) return false;
+  const url = extractUrl(p.get('url'));
+  const title = (p.get('title') || '').trim().slice(0, 200);
+  const img = p.get('img') || '';
+  history.replaceState(null, '', location.pathname);
+  $('addUrl').value = url;
+  $('addTitle').value = title;
+  setClipPhoto(/^https?:\/\//i.test(img) ? { blob: null, url: img } : null);
+  $('addStatus').textContent = url ? 'Check the name, then tap Add recipe.' : 'No link came through. Paste the recipe link below.';
+  $('addStatus').hidden = false;
+  show('add');
+  return true;
+}
+
+/* ---------- Search online ---------- */
+function searchOnline() {
+  const q = $('webSearch').value.trim();
+  const query = q ? (/keto/i.test(q) ? q : `${q} keto recipe`) : 'keto recipes';
+  location.assign('https://www.google.com/search?q=' + encodeURIComponent(query));
+}
+
+/* ---------- Fully Kiosk save button ---------- */
+function fullyCode() {
+  const app = location.origin + location.pathname;
+  return `(function(){
+var A=${JSON.stringify(app)};
+if(location.href.indexOf(A)===0||document.getElementById('kr-bar'))return;
+var G=/(^|\\.)google\\.[a-z.]+$/.test(location.hostname);
+function M(n){var e=document.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]');return e&&e.content?e.content.trim():'';}
+function img(){var i=M('og:image:secure_url')||M('og:image')||M('twitter:image')||M('twitter:image:src');
+if(!i){try{document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){if(i)return;var f=function(o){if(!o||i)return;if(Array.isArray(o)){o.forEach(f);return;}if(o['@graph'])f(o['@graph']);var t=o['@type'];if(t==='Recipe'||(Array.isArray(t)&&t.indexOf('Recipe')>=0)){var x=o.image;if(Array.isArray(x))x=x[0];if(x&&typeof x==='object')x=x.url||x.contentUrl;if(typeof x==='string')i=x;}};f(JSON.parse(s.textContent));});}catch(e){}}
+if(!i){var a=0;document.querySelectorAll('img').forEach(function(m){var z=m.naturalWidth*m.naturalHeight;if(z>a&&m.naturalWidth>=400){a=z;i=m.currentSrc||m.src;}});}
+try{return i?new URL(i,location.href).href:'';}catch(e){return '';}}
+function btn(t,bg,fg,go){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='all:initial;font:600 18px/1 Georgia,serif;padding:14px 20px;margin-left:10px;border-radius:6px;background:'+bg+';color:'+fg+';box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer';b.onclick=go;return b;}
+var bar=document.createElement('div');bar.id='kr-bar';bar.style.cssText='all:initial;position:fixed;right:16px;bottom:16px;z-index:2147483647;display:flex';
+bar.appendChild(btn('Recipes','#FAF9F6','#23262A',function(){location.href=A;}));
+if(!G)bar.appendChild(btn('Save recipe','#3D5A40','#FFFFFF',function(){var c=document.querySelector('link[rel="canonical"]');var u=(c&&c.href)||location.href;
+location.href=A+'?save=1&url='+encodeURIComponent(u)+'&title='+encodeURIComponent(M('og:title')||document.title||'')+'&img='+encodeURIComponent(img());}));
+document.body.appendChild(bar);
+})();`.replace(/\n/g, '');
+}
+
+async function copyFullyCode() {
+  const code = fullyCode();
+  $('fkCode').value = code;
+  try { await navigator.clipboard.writeText(code); toast('Copied. Paste it into Fully Kiosk as described below.'); }
+  catch { $('fkCode').focus(); $('fkCode').select(); toast('Select the text in the box and copy it.'); }
 }
 
 /* ---------- Browser bookmark ---------- */
@@ -685,6 +742,9 @@ function wire() {
 
   $('addSave').addEventListener('click', addRecipe);
   $('bmCopy').addEventListener('click', copyBookmarklet);
+  $('fkCopy').addEventListener('click', copyFullyCode);
+  $('webGo').addEventListener('click', searchOnline);
+  $('webSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchOnline(); });
   $('addUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') addRecipe(); });
 
   $('sScale').addEventListener('input', () => {
@@ -760,7 +820,7 @@ function wire() {
   const cached = store.get('kr.cache', null);
   if (cached) setData(cached);
   else applySettings();
-  if (!handleClip() && !handleShare()) show('gallery');
+  if (!handleClip() && !handleSave() && !handleShare()) show('gallery');
   loadData();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

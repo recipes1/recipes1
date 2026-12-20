@@ -37,6 +37,15 @@ Copy the key. It's shown once.
 2. Open the installed app → **All recipes → Settings → This device** → paste the key → **Save and test**.
 3. To add a recipe: on any recipe page in Chrome, **Share → Recipes → Add recipe**. The photo and name appear about a minute later.
 
+### Search online and save inside Fully Kiosk (needs Fully PLUS)
+
+**All recipes → Search online** opens a Google search inside Fully Kiosk. To get a **Save recipe** button on every page you browse to there:
+
+1. In the app: **Settings → Save button in Fully Kiosk → Copy Fully Kiosk code.**
+2. In Fully Kiosk: **Settings → Advanced Web Settings → Inject JavaScript**, paste, save.
+
+Every page then shows **Recipes** (back to the app) and **Save recipe** (Google's own pages show only Recipes). Save recipe opens the app's Add screen with the name and photo filled in. The photo shows right away from the recipe site, and GitHub then tries to keep its own copy; if the site blocks GitHub, the photo keeps loading from the site.
+
 ### Save recipe bookmark (for sites that block automatic photo lookup)
 
 Some recipe sites (keto.recipes, for one) block GitHub's servers, so the photo and name can't be filled in automatically. The **Save recipe** bookmark reads them in your own browser instead.
