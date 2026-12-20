@@ -1,5 +1,5 @@
 // Network first, falling back to the last saved copy, so the screensaver still works offline.
-const CACHE = 'kitchen-recipes-v4';
+const CACHE = 'kitchen-recipes-v5';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'recipes.json', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

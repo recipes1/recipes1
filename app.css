@@ -45,7 +45,7 @@ button, input, label.btn { font: inherit; color: inherit; }
 .screen { min-height: 100vh; min-height: 100dvh; }
 
 /* ---------- Gallery ---------- */
-#gallery { position: fixed; inset: 0; overflow: hidden; background: var(--paper); cursor: pointer; }
+#gallery { position: fixed; inset: 0; overflow: hidden; background: var(--paper); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
 .slide {
   position: absolute; inset: 0;
   background-size: cover; background-position: center;

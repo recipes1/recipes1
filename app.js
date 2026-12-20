@@ -3,6 +3,7 @@
 /* ---------- Defaults and storage ---------- */
 const DEFAULTS = {
   intervalSec: 5,
+  pauseSec: 30,
   idleMin: 30,
   fontScale: 1,
   nightStart: '21:00',
@@ -251,8 +252,15 @@ function paint(layer, r) {
   });
 }
 
-async function showNextSlide() {
-  const r = nextRecipe();
+// Recently shown slides, so a swipe right can go back. pos is the slide on screen.
+let shownIds = [];
+let pos = -1;
+let paintSeq = 0;
+let pausedUntil = 0;
+let pauseTimer = null;
+
+async function showRecipe(r) {
+  const seq = ++paintSeq;
   $('galleryEmpty').hidden = Boolean(r);
   if (!r) {
     currentSlideId = null;
@@ -264,7 +272,7 @@ async function showNextSlide() {
   const incoming = frontIsA ? $('slideB') : $('slideA');
   const outgoing = frontIsA ? $('slideA') : $('slideB');
   await paint(incoming, r);
-  if (state.screen !== 'gallery') return;
+  if (seq !== paintSeq || state.screen !== 'gallery') return; // a newer swipe took over
   incoming.classList.add('on');
   outgoing.classList.remove('on');
   frontIsA = !frontIsA;
@@ -274,11 +282,54 @@ async function showNextSlide() {
   $('caption').hidden = incoming.classList.contains('no-photo'); // the title card already shows the name
 }
 
+const featuredById = (id) => featured().find((r) => r.id === id);
+
+function showNextSlide() {
+  // After swiping back, move forward through the slides already seen first.
+  while (pos < shownIds.length - 1) {
+    pos++;
+    const r = featuredById(shownIds[pos]);
+    if (r) return showRecipe(r);
+    shownIds.splice(pos, 1); pos--; // removed from the screensaver since
+  }
+  const r = nextRecipe();
+  if (r) {
+    shownIds.push(r.id);
+    if (shownIds.length > 200) shownIds.shift();
+    pos = shownIds.length - 1;
+  }
+  return showRecipe(r);
+}
+
+function showPrevSlide() {
+  while (pos > 0) {
+    pos--;
+    const r = featuredById(shownIds[pos]);
+    if (r) return showRecipe(r);
+    shownIds.splice(pos, 1);
+  }
+  return null; // already at the oldest slide
+}
+
+const intervalMs = () => Math.max(2, Number(state.data.settings.intervalSec) || DEFAULTS.intervalSec) * 1000;
+const pauseMs = () => Math.max(1, Number(state.data.settings.pauseSec) || DEFAULTS.pauseSec) * 1000;
+
+// Keep the current slide for the pause time, then carry on rotating.
+function pauseSlides() {
+  stopSlides();
+  pausedUntil = Date.now() + pauseMs();
+  clearTimeout(pauseTimer);
+  pauseTimer = setTimeout(() => {
+    pausedUntil = 0;
+    if (state.screen === 'gallery') slideTimer = setInterval(showNextSlide, intervalMs());
+  }, pauseMs());
+}
+
 function restartSlides() {
   stopSlides();
+  if (Date.now() < pausedUntil) { if (!currentSlideId) showNextSlide(); return; } // paused: the pause timer resumes it
   showNextSlide();
-  const sec = Math.max(2, Number(state.data.settings.intervalSec) || DEFAULTS.intervalSec);
-  slideTimer = setInterval(showNextSlide, sec * 1000);
+  slideTimer = setInterval(showNextSlide, intervalMs());
 }
 function stopSlides() { clearInterval(slideTimer); slideTimer = null; }
 
@@ -628,6 +679,7 @@ function handleShare() {
 function fillSettings() {
   const s = state.data.settings;
   $('sInterval').value = s.intervalSec;
+  $('sPause').value = s.pauseSec;
   $('sIdle').value = s.idleMin;
   $('sScale').value = s.fontScale;
   $('sScaleOut').textContent = `${Math.round(s.fontScale * 100)}%`;
@@ -647,6 +699,7 @@ async function saveDisplay() {
   const num = (id, min, max, fallback) => { const v = Number($(id).value); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback; };
   const next = {
     intervalSec: num('sInterval', 2, 600, DEFAULTS.intervalSec),
+    pauseSec: num('sPause', 5, 600, DEFAULTS.pauseSec),
     idleMin: num('sIdle', 1, 720, DEFAULTS.idleMin),
     fontScale: num('sScale', 0.8, 1.8, 1),
     nightStart: $('sNightStart').value || DEFAULTS.nightStart,
@@ -726,12 +779,29 @@ function errorText(e) {
 
 /* ---------- Wiring ---------- */
 function wire() {
-  // Gallery: tap the photo or caption to open that recipe
-  $('gallery').addEventListener('click', (e) => {
+  // Gallery: any touch pauses; swipe left = next, swipe right = previous; tap opens the recipe
+  let down = null;
+  const gal = $('gallery');
+  gal.addEventListener('pointerdown', (e) => {
     if (e.target.closest('#toBrowse')) return;
-    const r = state.data.recipes.find((x) => x.id === currentSlideId);
-    if (r) openRecipe(r); else show('browse');
+    down = { x: e.clientX, y: e.clientY, t: Date.now() };
+    pauseSlides();
   });
+  gal.addEventListener('pointerup', (e) => {
+    if (!down || e.target.closest('#toBrowse')) { down = null; return; }
+    const dx = e.clientX - down.x;
+    const dy = e.clientY - down.y;
+    const quick = Date.now() - down.t < 800;
+    down = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) showNextSlide(); else showPrevSlide();
+      pauseSlides(); // stay on the chosen slide for the pause time
+    } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && quick) {
+      const r = state.data.recipes.find((x) => x.id === currentSlideId);
+      if (r) openRecipe(r); else if (!featured().length) show('browse');
+    }
+  });
+  gal.addEventListener('pointercancel', () => { down = null; });
   $('toBrowse').addEventListener('click', () => show('browse'));
 
   $('btnAdd').addEventListener('click', () => { setClipPhoto(null); $('addStatus').hidden = true; show('add'); });
