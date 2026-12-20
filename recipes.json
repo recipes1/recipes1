@@ -135,14 +135,19 @@
     {
       "id": "mxwcozmn1pd11",
       "url": "https://www.dietdoctor.com/recipe?id=wp-us-recipe-695890",
-      "title": "",
+      "title": "Keto salmon burgers with mash and lemon butter",
       "titleSetByUser": false,
       "domain": "dietdoctor.com",
-      "image": "",
+      "image": "img/mxwcozmn1pd11-mxwcpc94.jpg",
       "customImage": false,
       "featured": true,
-      "status": "pending",
-      "added": "2026-12-20T21:21:06.373Z"
+      "status": "ok",
+      "added": "2026-12-20T21:21:06.373Z",
+      "candidates": [
+        "https://www.dietdoctor.com/wp-content/uploads/2017/03/DD-378-2.jpg",
+        "https://i.dietdoctor.com/wp-content/uploads/2017/03/DD-378-2.jpg?auto=compress%2Cformat&w=1600&h=1600&fit=crop&rect=0,1433,2013,1970"
+      ],
+      "photoIndex": 0
     }
   ]
 }
