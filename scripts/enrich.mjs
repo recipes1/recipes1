@@ -140,7 +140,7 @@ async function main() {
       await enrich(r);
       r.status = 'ok';
       delete r.error;
-      if (previous && previous !== r.image) { await unlink(previous).catch(() => {}); }
+      if (previous && previous.startsWith(IMG_DIR + '/') && previous !== r.image) { await unlink(previous).catch(() => {}); }
     } catch (e) {
       console.log(`  failed: ${e.message}`);
       if (!r.image) r.image = previous || '';
