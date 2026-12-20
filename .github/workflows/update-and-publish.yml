@@ -1,0 +1,56 @@
+name: Update recipes and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: recipes
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fill in photos and names for new recipes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            node scripts/enrich.mjs
+            git add -A recipes.json img
+            if git diff --cached --quiet; then echo "No changes"; break; fi
+            git commit -m "Fill in recipe photos and names"
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            echo "Someone saved at the same time; retrying"
+            git rebase --abort 2>/dev/null || true
+            git fetch origin main && git reset --hard origin/main
+            sleep 5
+          done
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
