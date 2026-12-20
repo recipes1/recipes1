@@ -55,6 +55,8 @@
     <div class="bar-actions"><button type="button" class="btn" data-go="browse">Cancel</button></div>
   </header>
   <div class="panel">
+    <p id="addStatus" class="hint" hidden></p>
+    <img id="addPreview" class="add-preview" alt="Recipe photo" hidden>
     <label class="field">Recipe page link
       <input id="addUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off">
     </label>
@@ -97,6 +99,18 @@
       <button id="saveDevice" type="button" class="btn primary">Save and test</button>
       <button id="clearDevice" type="button" class="btn">Remove key</button>
     </div>
+  </div>
+
+  <div class="panel">
+    <h2>Save recipes from the browser</h2>
+    <p class="hint">A "Save recipe" bookmark that sends the recipe you're viewing, with its name and photo, to this list. It works on sites that block automatic photo lookup. Set it up once in each browser you'll use.</p>
+    <button id="bmCopy" type="button" class="btn">Copy Save recipe bookmark</button>
+    <textarea id="bmCode" class="bm-code" rows="3" readonly aria-label="Bookmark code"></textarea>
+    <ol class="hint steps">
+      <li>Bookmark any page (star icon), then edit that bookmark.</li>
+      <li>Name it <strong>Save recipe</strong> and replace its address with the copied text.</li>
+      <li>On a recipe page: on a computer, click the bookmark. On the tablet, type <strong>Save recipe</strong> in the address bar and tap the bookmark in the suggestions.</li>
+    </ol>
   </div>
 
   <div class="panel">

@@ -437,6 +437,20 @@ function extractUrl(...texts) {
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+// A photo handed over by the "Save recipe" browser bookmark: { blob, url }
+let clipPhoto = null;
+
+function setClipPhoto(photo) {
+  clipPhoto = photo && (photo.blob || photo.url) ? photo : null;
+  const prev = $('addPreview');
+  if (prev.dataset.objectUrl) { URL.revokeObjectURL(prev.dataset.objectUrl); delete prev.dataset.objectUrl; }
+  if (!clipPhoto) { prev.hidden = true; prev.removeAttribute('src'); return; }
+  let src = clipPhoto.url;
+  if (clipPhoto.blob) { src = URL.createObjectURL(clipPhoto.blob); prev.dataset.objectUrl = src; }
+  prev.src = src;
+  prev.hidden = false;
+}
+
 async function addRecipe() {
   const url = extractUrl($('addUrl').value.trim());
   const title = $('addTitle').value.trim();
@@ -445,21 +459,99 @@ async function addRecipe() {
   if (state.data.recipes.some((r) => sameUrl(r.url, url))) { toast('That recipe is already in the list.'); return; }
   $('addSave').disabled = true;
   try {
+    const id = newId();
+    let image = '';
+    // Photo from the browser bookmark: store a copy in the repository when possible,
+    // otherwise show it straight from the recipe site.
+    if (clipPhoto && clipPhoto.blob) {
+      try {
+        toast('Saving photo…');
+        const bytes = await resizeToJpeg(clipPhoto.blob);
+        const path = `img/${id}-clip-${Date.now().toString(36)}.jpg`;
+        await ghWrite(path, b64FromBytes(bytes), `Add photo: ${title || domainOf(url)}`);
+        image = path;
+      } catch { image = ''; }
+    }
+    if (!image && clipPhoto && clipPhoto.url) image = clipPhoto.url;
+    const haveAll = Boolean(image && title);
     await saveData((d) => {
       if (d.recipes.some((r) => sameUrl(r.url, url))) return;
       d.recipes.push({
-        id: newId(), url, title, titleSetByUser: Boolean(title), domain: domainOf(url),
-        image: '', featured: true, status: 'pending', added: new Date().toISOString()
+        id, url, title, titleSetByUser: Boolean(title), domain: domainOf(url),
+        image, customImage: Boolean(image), featured: true,
+        status: haveAll ? 'ok' : 'pending', added: new Date().toISOString()
       });
     }, `Add recipe: ${title || domainOf(url)}`);
     $('addUrl').value = '';
     $('addTitle').value = '';
+    setClipPhoto(null);
     show('browse');
-    toast('Added. The photo and name appear in about a minute.');
+    toast(haveAll ? 'Recipe added.' : 'Added. The photo and name appear in about a minute.');
     setTimeout(loadData, 60000);
     setTimeout(loadData, 150000);
   } catch (e) { toast(errorText(e)); }
   $('addSave').disabled = false;
+}
+
+// Receives a recipe from the "Save recipe" browser bookmark, which opens this page as
+// ?clip=<code> and then sends the page's link, name and photo with postMessage.
+function handleClip() {
+  const p = new URLSearchParams(location.search);
+  const code = p.get('clip');
+  if (!code) return false;
+  history.replaceState(null, '', location.pathname);
+  show('add');
+  $('addStatus').textContent = 'Receiving recipe from the browser…';
+  $('addStatus').hidden = false;
+  const opener = window.opener;
+  let done = false;
+  const ready = () => { if (!done && opener) { try { opener.postMessage({ type: 'kr-ready', code }, '*'); } catch { /* opener gone */ } } };
+  const timer = setInterval(ready, 400);
+  ready();
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (done || e.source !== opener || !m || m.type !== 'kr-clip' || m.code !== code) return;
+    done = true;
+    clearInterval(timer);
+    $('addUrl').value = extractUrl(m.url) || '';
+    $('addTitle').value = typeof m.title === 'string' ? m.title.trim().slice(0, 200) : '';
+    const imageUrl = typeof m.imageUrl === 'string' && /^https?:\/\//i.test(m.imageUrl) ? m.imageUrl : '';
+    const blob = m.image instanceof Blob && /^image\//.test(m.image.type) ? m.image : null;
+    setClipPhoto({ blob, url: imageUrl });
+    $('addStatus').textContent = (blob || imageUrl) ? 'Check the name, then tap Add recipe.' : 'No photo found on that page. You can add one later with Options.';
+  });
+  setTimeout(() => {
+    if (done) return;
+    clearInterval(timer);
+    $('addStatus').textContent = 'Nothing arrived from the recipe page. Go back to it and tap Save recipe again.';
+  }, 20000);
+  return true;
+}
+
+/* ---------- Browser bookmark ---------- */
+function bookmarkletCode() {
+  const app = location.origin + location.pathname;
+  const src = `(function(){
+var A=${JSON.stringify(app)},O=new URL(A).origin,C=Math.random().toString(36).slice(2);
+var w=window.open(A+'?clip='+C,'_blank');if(!w){alert('Allow pop-ups for this site, then try again.');return;}
+function M(n){var e=document.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]');return e&&e.content?e.content.trim():'';}
+var img=M('og:image:secure_url')||M('og:image')||M('twitter:image')||M('twitter:image:src');
+if(!img){try{document.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){if(img)return;var f=function(o){if(!o||img)return;if(Array.isArray(o)){o.forEach(f);return;}if(o['@graph'])f(o['@graph']);var t=o['@type'];if(t==='Recipe'||(Array.isArray(t)&&t.indexOf('Recipe')>=0)){var i=o.image;if(Array.isArray(i))i=i[0];if(i&&typeof i==='object')i=i.url||i.contentUrl;if(typeof i==='string')img=i;}};f(JSON.parse(s.textContent));});}catch(e){}}
+if(!img){var b=null,a=0;document.querySelectorAll('img').forEach(function(i){var s=i.naturalWidth*i.naturalHeight;if(s>a&&i.naturalWidth>=400){a=s;b=i.currentSrc||i.src;}});img=b||'';}
+if(img){try{img=new URL(img,location.href).href;}catch(e){img='';}}
+var c=document.querySelector('link[rel="canonical"]');var u=(c&&c.href)||location.href;
+var t=M('og:title')||document.title||'';
+var P=img?fetch(img).then(function(r){return r.ok?r.blob():null;}).catch(function(){return null;}):Promise.resolve(null);
+var sent=false;window.addEventListener('message',function(e){var d=e.data;if(sent||e.source!==w||!d||d.type!=='kr-ready'||d.code!==C)return;sent=true;P.then(function(blob){w.postMessage({type:'kr-clip',code:C,url:u,title:t,imageUrl:img,image:blob},O);});});
+})();`;
+  return 'javascript:' + src.replace(/\n/g, '');
+}
+
+async function copyBookmarklet() {
+  const code = bookmarkletCode();
+  $('bmCode').value = code;
+  try { await navigator.clipboard.writeText(code); toast('Copied. Now create the bookmark as described below.'); }
+  catch { $('bmCode').focus(); $('bmCode').select(); toast('Select the text in the box and copy it.'); }
 }
 
 function handleShare() {
@@ -584,7 +676,7 @@ function wire() {
   });
   $('toBrowse').addEventListener('click', () => show('browse'));
 
-  $('btnAdd').addEventListener('click', () => show('add'));
+  $('btnAdd').addEventListener('click', () => { setClipPhoto(null); $('addStatus').hidden = true; show('add'); });
   $('btnSettings').addEventListener('click', () => show('settings'));
   $('btnGallery').addEventListener('click', () => show('gallery'));
   $('btnApp').addEventListener('click', openRecipeApp);
@@ -592,6 +684,7 @@ function wire() {
   $('search').addEventListener('input', renderList);
 
   $('addSave').addEventListener('click', addRecipe);
+  $('bmCopy').addEventListener('click', copyBookmarklet);
   $('addUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') addRecipe(); });
 
   $('sScale').addEventListener('input', () => {
@@ -667,7 +760,7 @@ function wire() {
   const cached = store.get('kr.cache', null);
   if (cached) setData(cached);
   else applySettings();
-  if (!handleShare()) show('gallery');
+  if (!handleClip() && !handleShare()) show('gallery');
   loadData();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
