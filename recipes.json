@@ -9,5 +9,17 @@
     "appName": "",
     "appLink": "fully://launcher"
   },
-  "recipes": []
+  "recipes": [
+    {
+      "id": "mxvzq815indtu",
+      "url": "https://keto.recipes/keto-garlic-butter-shrimp-scampi/",
+      "title": "",
+      "titleSetByUser": false,
+      "domain": "keto.recipes",
+      "image": "",
+      "featured": true,
+      "status": "pending",
+      "added": "2026-12-20T15:18:08.681Z"
+    }
+  ]
 }
