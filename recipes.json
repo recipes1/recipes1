@@ -85,7 +85,7 @@
       "domain": "keto-mojo.com",
       "image": "img/mxwb8kgro4wwx-mxwb93hn.jpg",
       "customImage": false,
-      "featured": true,
+      "featured": false,
       "status": "ok",
       "candidates": [
         "https://keto-mojo.com/uploads/2021/03/Instapot-Brisket.jpg",
